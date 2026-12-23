@@ -218,4 +218,25 @@ public sealed class PaymentTests(TestApp app) : IClassFixture<TestApp>
 
     private async Task<(ApiClient Adjuster, ApiClient Manager)> TeamAsync(decimal limit) =>
         (await app.SignInAsAsync("Adjuster", limit), await app.SignInAsAsync("Manager"));
+
+    [Fact]
+    public async Task A_new_record_shows_the_same_times_as_when_it_is_read_again()
+    {
+        var (adjuster, manager) = await TeamAsync(0);
+        var claim = await app.InReviewAsync(adjuster, manager);
+        // The clock has 7 decimals and PostgreSQL keeps 6, so the last one must not be a zero.
+        app.Clock.Advance(TimeSpan.FromTicks(17 - (app.Clock.GetUtcNow().Ticks % 10)));
+        var key = Guid.NewGuid();
+
+        var first = await claim.PayAsync(adjuster, "5.00", key);
+        var repeated = await claim.PayAsync(adjuster, "5.00", key);
+        var approved = await manager.PostAsync($"payments/{first.Json.Id()}/approve");
+        var readAgain = await claim.PayAsync(adjuster, "5.00", key);
+        var note = await adjuster.PostAsync($"claims/{claim.Id}/notes", new { body = "Called the garage." });
+        var notes = await adjuster.GetAsync($"claims/{claim.Id}/notes");
+
+        Assert.Equal(first.Json.Text("requestedAt"), repeated.Json.Text("requestedAt"));
+        Assert.Equal(approved.Json.Text("decidedAt"), readAgain.Json.Text("decidedAt"));
+        Assert.Equal(note.Json.Text("createdAt"), notes.Json[0].Text("createdAt"));
+    }
 }

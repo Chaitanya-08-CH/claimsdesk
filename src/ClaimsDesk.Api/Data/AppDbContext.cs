@@ -28,6 +28,37 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ClaimEvent> ClaimEvents => Set<ClaimEvent>();
     public DbSet<EndedSession> EndedSessions => Set<EndedSession>();
 
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        TrimTimes();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        TrimTimes();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>
+    /// PostgreSQL keeps times to the microsecond and .NET is ten times finer. Cutting the rest off
+    /// before saving makes a new record show the same time as when it is read again.
+    /// </summary>
+    private void TrimTimes()
+    {
+        var times = ChangeTracker.Entries()
+            .Where(entry => entry.State is EntityState.Added or EntityState.Modified)
+            .SelectMany(entry => entry.Properties);
+        foreach (var property in times)
+        {
+            if (property.CurrentValue is DateTimeOffset time && time.Ticks % TimeSpan.TicksPerMicrosecond is > 0 and var rest)
+            {
+                property.CurrentValue = time.AddTicks(-rest);
+            }
+        }
+    }
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<decimal>().HavePrecision(12, 2);
