@@ -14,13 +14,13 @@ COPY src/ClaimsDesk.Api/ClaimsDesk.Api.csproj src/ClaimsDesk.Api/packages.lock.j
 RUN dotnet restore src/ClaimsDesk.Api --locked-mode
 COPY src/ClaimsDesk.Api src/ClaimsDesk.Api
 COPY --from=web /src/src/ClaimsDesk.Api/wwwroot src/ClaimsDesk.Api/wwwroot
-RUN dotnet publish src/ClaimsDesk.Api --no-restore -c Release -o /app -p:UseAppHost=false
+RUN dotnet publish src/ClaimsDesk.Api --no-restore -c Release -o /app -p:UseAppHost=false && mkdir /keys
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=api /app ./
 # Holds the keys that protect session cookies. Mount a volume here to keep sessions over restarts.
-RUN mkdir /keys && chown "$APP_UID" /keys
+COPY --from=api --chown=$APP_UID /keys /keys
 ENV DataProtection__KeysPath=/keys
 USER $APP_UID
 EXPOSE 8080
