@@ -5,3 +5,6 @@
 .git
 .env
 tests
+*.md
+docs
+LICENSE
