@@ -1,0 +1,15 @@
+bin/
+obj/
+node_modules/
+dist/
+wwwroot/
+.env
+*.user
+.vs/
+.idea/
+.vscode/
+TestResults/
+test-results/
+playwright-report/
+.auth/
+.DS_Store
