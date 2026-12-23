@@ -1,11 +1,13 @@
-FROM node:24-alpine AS web
+FROM --platform=$BUILDPLATFORM node:24-alpine AS web
 WORKDIR /src/src/web
 COPY src/web/package.json src/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY src/web ./
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api
+# The build output runs on any processor, so only the last stage is built for each one.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS api
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 WORKDIR /src
 COPY global.json Directory.Build.props .editorconfig ./
 COPY src/ClaimsDesk.Api/ClaimsDesk.Api.csproj src/ClaimsDesk.Api/packages.lock.json src/ClaimsDesk.Api/
