@@ -1,4 +1,4 @@
-.PHONY: demo stop reset install openapi build lint format test e2e
+.PHONY: demo stop reset install api web openapi build lint format test e2e
 
 demo: ## Start the app with demo data
 	@./deploy/make-env.sh
@@ -20,6 +20,20 @@ install: ## Get everything needed to work on the code
 	dotnet restore --locked-mode
 	npm --prefix src/web ci
 	npm --prefix tests/e2e ci
+
+DEV_DB = Host=localhost;Port=5433;Database=claimsdesk;GSS Encryption Mode=Disable
+
+api: ## Run the API from source on port 5080, with the demo database
+	@./deploy/make-env.sh
+	docker compose --file compose.yaml --file compose.dev.yaml up --detach --wait db
+	@. ./.env && ConnectionStrings__Default="$(DEV_DB);Username=claimsdesk_owner;Password=$$DB_OWNER_PASSWORD" \
+	  Seed__DemoData=true Seed__DemoPassword="$$DEMO_PASSWORD" \
+	  dotnet run --project src/ClaimsDesk.Api -- migrate
+	@. ./.env && ConnectionStrings__Default="$(DEV_DB);Username=claimsdesk_app;Password=$$DB_APP_PASSWORD" \
+	  dotnet watch --project src/ClaimsDesk.Api
+
+web: ## Run the web app from source, using the API from `make api`
+	npm --prefix src/web run dev
 
 openapi: ## Update the API description and the frontend types after an API change
 	ConnectionStrings__Default=Host=unused dotnet run --project src/ClaimsDesk.Api --no-launch-profile -- \
