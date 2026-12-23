@@ -50,8 +50,27 @@ public sealed class AuthService(
         }
 
         var me = await GetMeAsync(user.Id, cancellationToken);
-        await StartSessionAsync(http, user, me.Role, clock.GetUtcNow());
+        await StartSessionAsync(http, user, me.Role, clock.GetUtcNow(), Guid.CreateVersion7());
         return me;
+    }
+
+    /// <summary>Ends this session on the server too, so a copy of its cookie stops working.</summary>
+    public async Task SignOutAsync(HttpContext http, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        if (SessionEvents.SessionId(http.User) is { } id)
+        {
+            await db.EndedSessions.Where(s => s.ExpiresAt < now).ExecuteDeleteAsync(cancellationToken);
+            // Two sign-outs at the same moment are fine. The values are sent as parameters.
+            await db.Database.ExecuteSqlAsync(
+                $"""
+                INSERT INTO ended_sessions (id, expires_at)
+                VALUES ({id}, {now + SessionEvents.AbsoluteLimit}) ON CONFLICT DO NOTHING
+                """,
+                cancellationToken);
+        }
+
+        await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
     }
 
     public async Task<MeResponse> GetMeAsync(Guid userId, CancellationToken cancellationToken) =>
@@ -100,14 +119,17 @@ public sealed class AuthService(
         (await users.ChangePasswordAsync(user, currentPassword, newPassword)).ThrowIfFailed();
         var session = await http.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         await StartSessionAsync(
-            http, user, current.Role, SessionEvents.StartedAt(session.Properties) ?? clock.GetUtcNow());
+            http, user, current.Role,
+            SessionEvents.StartedAt(session.Properties) ?? clock.GetUtcNow(),
+            SessionEvents.SessionId(http.User) ?? Guid.CreateVersion7());
         return true;
     }
 
-    private static Task StartSessionAsync(HttpContext http, AppUser user, string role, DateTimeOffset started) =>
+    private static Task StartSessionAsync(
+        HttpContext http, AppUser user, string role, DateTimeOffset started, Guid sessionId) =>
         http.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
-            SessionEvents.CreatePrincipal(user.Id, role, user.SecurityStamp!),
+            SessionEvents.CreatePrincipal(user.Id, role, user.SecurityStamp!, sessionId),
             SessionEvents.NewSession(started));
 }
 

@@ -102,8 +102,16 @@ Check: `decided_by` differs from `requested_by`.
 | claim_id | uuid | FK claims |
 | actor_id | uuid | FK users |
 | type | varchar(40) | for example `StatusChanged`, `PaymentApproved` |
-| data | jsonb | IDs, old and new values |
+| data | jsonb | IDs, old and new values, and the reason for a denial or reopening |
 | created_at | timestamptz | required |
+
+### ended_sessions
+| Column | Type | Rules |
+|---|---|---|
+| id | uuid | PK, the session that was signed out |
+| expires_at | timestamptz | 8 hours after sign-out, when no cookie can still be valid |
+
+Checked on every request, so a copied cookie stops working at sign-out. Old rows go at the next sign-out.
 
 ## 4. Indexes
 
@@ -117,7 +125,9 @@ Check: `decided_by` differs from `requested_by`.
 | claim_events (claim_id, id) | Timeline |
 | claim_notes (claim_id, created_at) | Notes |
 | policies (policyholder_id) | Foreign key |
-| policyholders (lower(full_name) text_pattern_ops) | Name search by prefix |
+| user_roles (user_id), unique | One role per user |
+
+Name search matches the start of any word in a name, which an ordinary index can't serve. With 10,000 claims it stays far below the time limit, so there is no index for it.
 
 ## 5. Rules checked in the service
 
@@ -125,18 +135,25 @@ Loss date inside the policy period, type matching the policy, coverage total, st
 
 ## 6. Ownership and row-level security
 
-The app connects as one database user, and every staff member may read all claims, so row-level security would add little. Write ownership is enforced in services and tested. The app account cannot update or delete `claim_events` or `claim_notes`.
+The app connects as one database user, and every staff member may read all claims, so row-level security would add little. Write ownership is enforced in services and tested. The app account cannot update or delete `claim_events` or `claim_notes`, delete claims or payments, change policies, or change the schema.
 
 ## 7. Sensitive data
 
-Names, emails, phones and claim text are personal data. The repository uses synthetic data only. Passwords are hashed by Identity. Personal fields stay out of logs and out of `claim_events.data`.
+Names, emails, phones and claim text are personal data. The repository uses synthetic data only. Passwords are hashed by Identity. Personal fields stay out of logs. `claim_events.data` holds no names or payees; they are looked up when read.
 
 ## 8. Migrations and seed data
 
 - EF Core migrations, reviewed as SQL before merging. A merged migration is never edited.
+- The `migrate` command applies them with the owner account, sets the permissions of the app account, and loads the demo data if asked. The web app itself never migrates.
 - Demo seed: 3 adjusters, 1 manager, 1 admin, 50 policyholders, 60 policies and 80 claims across all statuses, from a fixed random seed.
 - A separate command creates 10,000 claims for the performance check.
 
 ## 9. Backup and recovery
 
 For a hosted copy: daily `pg_dump`, 7 days kept, and one restore test before launch. The local demo can be rebuilt from the seed.
+
+```sh
+docker compose exec -T db pg_dump -U claimsdesk_owner -Fc claimsdesk > claimsdesk.dump
+docker compose exec -T db createdb -U claimsdesk_owner restored
+docker compose exec -T db pg_restore -U claimsdesk_owner -d restored --exit-on-error < claimsdesk.dump
+```

@@ -35,6 +35,32 @@ public sealed class AuthTests(TestApp app) : IClassFixture<TestApp>
     }
 
     [Fact]
+    public async Task A_copied_cookie_stops_working_after_sign_out_but_other_devices_stay_signed_in()
+    {
+        var user = await app.AddUserAsync("Adjuster");
+        var elsewhere = await app.SignInAsync(user);
+        var client = app.Anonymous();
+        var signIn = await client.PostAsync("auth/login", new { email = user.Email, password = TestApp.Password });
+        client.User = user;
+        var copy = signIn.Raw.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
+        Assert.Equal(HttpStatusCode.OK, await StatusWithAsync(copy));
+
+        (await client.PostAsync("auth/logout")).Is(HttpStatusCode.NoContent);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusWithAsync(copy));
+        (await elsewhere.GetAsync("auth/me")).Is(HttpStatusCode.OK);
+    }
+
+    private async Task<HttpStatusCode> StatusWithAsync(string cookie)
+    {
+        using var http = app.Host.CreateClient(new() { BaseAddress = new("https://localhost"), HandleCookies = false });
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/auth/me");
+        request.Headers.Add("Cookie", cookie);
+        using var response = await http.SendAsync(request);
+        return response.StatusCode;
+    }
+
+    [Fact]
     public async Task Five_wrong_passwords_lock_the_account_without_saying_so()
     {
         var user = await app.AddUserAsync("Adjuster");

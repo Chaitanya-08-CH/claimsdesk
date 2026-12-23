@@ -131,7 +131,8 @@ public sealed class LastAdminTests(TestApp app) : IClassFixture<TestApp>
         {
             var one = await app.SignInAsAsync("Admin");
             var two = await app.SignInAsAsync("Admin");
-            await one.GetAsync("auth/me");
+            await one.PrepareChangesAsync();
+            await two.PrepareChangesAsync();
             await first.SendAsync(HttpMethod.Patch, ownPath, new { isActive = false });
 
             await Task.WhenAll(

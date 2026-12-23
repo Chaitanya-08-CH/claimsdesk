@@ -26,6 +26,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ClaimNote> ClaimNotes => Set<ClaimNote>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<ClaimEvent> ClaimEvents => Set<ClaimEvent>();
+    public DbSet<EndedSession> EndedSessions => Set<EndedSession>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -42,6 +43,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
         builder.HasSequence<long>(ClaimNumberSequence);
         ConfigureIdentity(builder);
+        builder.Entity<EndedSession>().Property(s => s.Id).ValueGeneratedNever();
         builder.Entity<Policyholder>(ConfigurePolicyholders);
         builder.Entity<Policy>(ConfigurePolicies);
         builder.Entity<Claim>(ConfigureClaims);
