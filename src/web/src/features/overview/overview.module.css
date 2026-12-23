@@ -1,0 +1,68 @@
+/* One ruled strip, like the totals row of an account book. */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--surface);
+  border-top: 1px solid var(--text);
+  border-bottom: 4px double var(--text);
+}
+
+.figures > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 16px;
+}
+
+.figures > div + div {
+  border-left: 1px solid var(--border);
+}
+
+.figures dt {
+  color: var(--text-muted);
+}
+
+.figures dd {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.statuses li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 1024px) {
+  .columns {
+    grid-template-columns: 288px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .figures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .figures > div {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .figures > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
