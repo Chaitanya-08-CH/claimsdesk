@@ -1,0 +1,61 @@
+# A local demo with invented data. `make demo` writes .env and starts it.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: claimsdesk_owner
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?Run make demo, or copy .env.example to .env}
+      POSTGRES_DB: claimsdesk
+      APP_PASSWORD: ${DB_APP_PASSWORD:?}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./deploy/create-app-account.sh:/docker-entrypoint-initdb.d/create-app-account.sh:ro
+    healthcheck:
+      # Over TCP, because the server that runs the first setup listens only on a socket.
+      test: pg_isready --host 127.0.0.1 --username claimsdesk_owner --dbname claimsdesk
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    image: claimsdesk:${CLAIMSDESK_VERSION:-local}
+    build: .
+    command: migrate
+    environment:
+      ConnectionStrings__Default: Host=db;Database=claimsdesk;Username=claimsdesk_owner;GSS Encryption Mode=Disable;Password=${DB_OWNER_PASSWORD}
+      Seed__DemoData: "true"
+      Seed__DemoPassword: ${DEMO_PASSWORD:?}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    image: claimsdesk:${CLAIMSDESK_VERSION:-local}
+    environment:
+      ConnectionStrings__Default: Host=db;Database=claimsdesk;Username=claimsdesk_app;GSS Encryption Mode=Disable;Password=${DB_APP_PASSWORD}
+      # Plain HTTP is acceptable only because the port below is open to this computer alone.
+      Cookies__AllowInsecure: "true"
+      RateLimits__SignInPerMinute: ${SIGN_IN_PER_MINUTE:-10}
+      RateLimits__RequestsPerMinute: ${REQUESTS_PER_MINUTE:-300}
+    ports:
+      - 127.0.0.1:${PORT:-8080}:8080
+    volumes:
+      - keys:/keys
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: >-
+        bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 &&
+        printf "GET /health/ready HTTP/1.0\r\n\r\n" >&3 && head -1 <&3 | grep -q 200'
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db:
+  keys:
