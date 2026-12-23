@@ -21,8 +21,9 @@ public static class OpenApi
             var type = context.JsonTypeInfo.Type;
             if (type == typeof(decimal) || type == typeof(decimal?))
             {
-                var nullable = schema.Type & JsonSchemaType.Null;
-                schema.Type = JsonSchemaType.String | (nullable ?? 0);
+                schema.Type = type == typeof(decimal?)
+                    ? JsonSchemaType.String | JsonSchemaType.Null
+                    : JsonSchemaType.String;
                 schema.Format = null;
                 schema.Pattern = @"^\d{1,10}\.\d{2}$";
                 schema.Description = "US dollars as text, such as \"1250.00\".";

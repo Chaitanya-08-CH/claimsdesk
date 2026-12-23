@@ -1,7 +1,11 @@
 using System.Net;
 using System.Text;
 using ClaimsDesk.Api.Domain;
+using ClaimsDesk.Api.Infrastructure;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.OpenApi;
 using Npgsql;
 
 namespace ClaimsDesk.ApiTests;
@@ -45,6 +49,43 @@ public sealed class PlatformTests(TestApp app) : IClassFixture<TestApp>
 
         response.Is(HttpStatusCode.NotFound, "not_found");
         Assert.False(string.IsNullOrEmpty(response.Json.Text("traceId")));
+    }
+
+    [Fact]
+    public async Task Errors_without_a_standard_type_in_the_framework_have_one_too()
+    {
+        var adjuster = await app.SignInAsAsync("Adjuster");
+        var claim = await app.InReviewAsync(adjuster, await app.SignInAsAsync("Manager"));
+        await using var host = app.CreateHost(new Dictionary<string, string> { ["RateLimits:SignInPerMinute"] = "1" });
+        var client = app.Anonymous(host);
+        var signIn = new { email = "x@example.com", password = "wrong" };
+        await client.PostAsync("auth/login", signIn);
+
+        var missingVersion = await adjuster.PostAsync($"claims/{claim.Id}/settle");
+        var tooMany = await client.PostAsync("auth/login", signIn);
+
+        missingVersion.Is(HttpStatusCode.PreconditionRequired, "if_match_required");
+        tooMany.Is(HttpStatusCode.TooManyRequests, "too_many_requests");
+        Assert.Equal("https://tools.ietf.org/html/rfc6585#section-3", TypeOf(missingVersion));
+        Assert.Equal("https://tools.ietf.org/html/rfc6585#section-4", TypeOf(tooMany));
+
+        static string? TypeOf(ApiResponse response) =>
+            response.Json.TryGetProperty("type", out var type) ? type.GetString() : null;
+    }
+
+    [Fact]
+    public async Task The_api_description_says_which_amounts_can_be_missing()
+    {
+        await using var scope = app.Host.Services.CreateAsyncScope();
+        var provider = scope.ServiceProvider.GetRequiredKeyedService<IOpenApiDocumentProvider>(OpenApi.DocumentName);
+
+        var document = await provider.GetOpenApiDocumentAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(JsonSchemaType.String | JsonSchemaType.Null, AmountIn("TimelineEntry"));
+        Assert.Equal(JsonSchemaType.String, AmountIn("PaymentView"));
+
+        JsonSchemaType? AmountIn(string schema) =>
+            document.Components!.Schemas![schema].Properties!["amount"].Type;
     }
 
     [Theory]

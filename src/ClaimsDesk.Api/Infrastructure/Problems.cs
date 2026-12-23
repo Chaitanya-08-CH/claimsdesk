@@ -35,6 +35,13 @@ public static class Problems
     {
         var problem = context.ProblemDetails;
         problem.Extensions["traceId"] = Activity.Current?.TraceId.ToString() ?? context.HttpContext.TraceIdentifier;
+        problem.Type ??= problem.Status switch // The framework has no type for these.
+        {
+            413 => "https://tools.ietf.org/html/rfc9110#section-15.5.14",
+            428 => "https://tools.ietf.org/html/rfc6585#section-3",
+            429 => "https://tools.ietf.org/html/rfc6585#section-4",
+            _ => "about:blank",
+        };
         if (problem.Extensions.ContainsKey("code"))
         {
             return;
