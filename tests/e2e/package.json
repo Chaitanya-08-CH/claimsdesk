@@ -1,0 +1,21 @@
+{
+  "name": "claimsdesk-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "lint": "tsc --noEmit && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "24.0.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
+}
