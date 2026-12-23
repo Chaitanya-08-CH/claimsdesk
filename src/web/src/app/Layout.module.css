@@ -1,0 +1,162 @@
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 2;
+  padding: 8px 16px;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+.skip:focus {
+  top: 8px;
+}
+
+.bar {
+  background: var(--brand);
+  color: #fff;
+}
+
+.bar :focus-visible {
+  outline-color: #fff;
+}
+
+.inner {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  max-width: 1280px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.brand {
+  align-self: center;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.menu {
+  display: none;
+}
+
+.links {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.links ul {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.links li {
+  display: flex;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-top: 3px solid transparent;
+  background: none;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link:hover {
+  background: var(--brand-dark);
+}
+
+.link[aria-current='page'] {
+  border-bottom-color: #fff;
+}
+
+.count {
+  min-width: 24px;
+  padding: 0 7px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+}
+
+.notice {
+  max-width: 1280px;
+  margin: 16px auto 0;
+  padding: 0 24px;
+}
+
+.notice:empty {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .inner {
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 0 16px;
+  }
+
+  .brand {
+    margin: 12px auto 12px 0;
+  }
+
+  .menu {
+    display: block;
+    align-self: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid #fff;
+    border-radius: var(--radius);
+    background: none;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .links {
+    display: none;
+    flex: 1 0 100%;
+    padding-bottom: 8px;
+  }
+
+  .links[data-open='true'],
+  .links[data-open='true'] ul {
+    display: block;
+  }
+
+  .link {
+    width: 100%;
+    border: 0;
+    border-left: 3px solid transparent;
+  }
+
+  .link[aria-current='page'] {
+    border-left-color: #fff;
+  }
+
+  .main,
+  .notice {
+    padding-inline: 16px;
+  }
+}

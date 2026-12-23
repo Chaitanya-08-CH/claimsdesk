@@ -1,0 +1,187 @@
+.filters {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 12px;
+}
+
+.count {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.work,
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+
+@media (min-width: 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 416px;
+  }
+
+  /* Actions come first in the page order and sit on the right on wide screens. */
+  .work {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .record {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr);
+  gap: 8px 16px;
+}
+
+.facts dt {
+  color: var(--text-muted);
+}
+
+.facts dd {
+  overflow-wrap: anywhere;
+}
+
+.prose {
+  white-space: pre-wrap;
+}
+
+.blocked {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.blocked li + li {
+  margin-top: 8px;
+}
+
+/* An account the way a bookkeeper writes one: a line above the sum, two below it. */
+.ledger {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 6px;
+}
+
+.ledger dd {
+  padding-left: 16px;
+  text-align: right;
+}
+
+.ledger .sum {
+  padding-block: 6px;
+  border-top: 1px solid var(--text);
+  border-bottom: 4px double var(--text);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ledger div {
+  display: contents;
+}
+
+.payments {
+  margin-top: 16px;
+}
+
+.payments li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  overflow-wrap: anywhere;
+}
+
+.request {
+  margin-top: 16px;
+}
+
+.notes {
+  margin-top: 16px;
+}
+
+.notes li {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 0 16px 24px;
+  overflow-wrap: anywhere;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.timeline li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 20px;
+  bottom: -5px;
+  width: 1px;
+  background: var(--border);
+}
+
+.results {
+  margin-top: 16px;
+}
+
+.step {
+  max-width: 880px;
+}
+
+@media (max-width: 899px) {
+  .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .filters > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 639px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .facts dd {
+    margin-bottom: 8px;
+  }
+}

@@ -1,0 +1,17 @@
+.signIn {
+  width: min(400px, 100%);
+  margin: 0 auto;
+  padding: min(16vh, 128px) 16px 48px;
+}
+
+.signIn > h1 {
+  color: var(--brand);
+}
+
+.signIn > p {
+  margin-bottom: 24px;
+}
+
+.account {
+  max-width: 480px;
+}
