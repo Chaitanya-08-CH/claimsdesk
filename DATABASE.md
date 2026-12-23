@@ -2,7 +2,7 @@
 
 ## 1. Technology
 
-PostgreSQL 17 through EF Core 10. IDs are UUID version 7, created by the app. Times are `timestamptz` in UTC. Money is `numeric(12,2)`.
+PostgreSQL 17 through EF Core 10. IDs are UUID version 7, created by the app. Times are `timestamptz` in UTC, cut to the microsecond before saving because PostgreSQL keeps no more. Money is `numeric(12,2)`.
 
 ## 2. ER diagram
 
