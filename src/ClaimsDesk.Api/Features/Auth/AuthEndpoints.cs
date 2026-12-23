@@ -1,8 +1,6 @@
 using System.Security.Claims;
 using ClaimsDesk.Api.Infrastructure;
 using Microsoft.AspNetCore.Antiforgery;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace ClaimsDesk.Api.Features.Auth;
 
@@ -24,9 +22,10 @@ public static class AuthEndpoints
             .RequireRateLimiting(RateLimits.SignIn)
             .Returns<MeResponse>(200, 400, 401, 415, 429);
 
-        auth.MapPost("/logout", async (HttpContext http) =>
+        auth.MapPost("/logout", async (
+            AuthService service, HttpContext http, CancellationToken cancellationToken) =>
         {
-            await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await service.SignOutAsync(http, cancellationToken);
             return TypedResults.NoContent();
         }).RequireAuthorization(Access.SignedIn).Returns(204, 400, 401);
 

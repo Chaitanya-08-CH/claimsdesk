@@ -125,6 +125,22 @@ namespace ClaimsDesk.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ClaimsDesk.Api.Data.EndedSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ended_sessions");
+
+                    b.ToTable("ended_sessions", (string)null);
+                });
+
             modelBuilder.Entity("ClaimsDesk.Api.Domain.Claim", b =>
                 {
                     b.Property<Guid>("Id")

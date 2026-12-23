@@ -14,9 +14,10 @@ One ASP.NET Core application serves a JSON API and the built React app. One Post
 | Frontend | React, TypeScript in strict mode, Vite | Widely used and quick to build |
 | Server data | TanStack Query | Caching, loading and error states |
 | Routing | React Router | Filters in the URL |
-| API types | openapi-typescript | Frontend types come from the backend, so they can't drift |
+| API types | openapi-typescript, openapi-fetch | Frontend types and calls come from the backend, so they can't drift |
 | Styles | CSS Modules with the DESIGN.md tokens | No component library needed |
-| Tests | xUnit, Testcontainers, Vitest, Playwright | Real database in tests |
+| Column names | EFCore.NamingConventions | snake_case in PostgreSQL without naming each column |
+| Tests | xUnit, Testcontainers, Vitest, Playwright, axe | Real database in tests |
 
 Exact versions are pinned when the project is set up.
 
@@ -67,7 +68,8 @@ One backend project is enough. Folders keep the layers apart; more projects woul
 
 - A `Secure`, `HttpOnly`, `SameSite=Strict` cookie. It lasts 30 minutes from last use and 8 hours at most.
 - Account locks for 15 minutes after 5 failed attempts.
-- The security stamp is checked on every request, so deactivation takes effect at once.
+- The account and its security stamp are checked on every request, so deactivation, a new role or a new password takes effect at once.
+- Signing out also ends the session on the server, so a copied cookie stops working.
 - Each endpoint names a policy. The default is to deny.
 - Ownership (assigned adjuster, not the requester) is checked in services.
 - The frontend hides unavailable actions for convenience only.
@@ -88,6 +90,8 @@ None.
 | `Seed__DemoData` | No | Default false; loads demo data into an empty database |
 | `Seed__DemoPassword` | With demo data | Password for demo users |
 | `Cookies__AllowInsecure` | No | Default false; true only for local HTTP |
+| `DataProtection__KeysPath` | No | Folder for the keys that protect cookies. Without it, a restart signs everyone out. Keep it private: the keys are not encrypted |
+| `RateLimits__SignInPerMinute`, `RateLimits__RequestsPerMinute` | No | Default 10 per address and 300 per user |
 | `ASPNETCORE_ENVIRONMENT` | No | Standard setting |
 
 The demo password has no default, and the app refuses to seed without one. The frontend has no secrets.

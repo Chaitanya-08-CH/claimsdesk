@@ -290,7 +290,7 @@ public sealed class ApiClient(HttpClient http) : IDisposable
 
         if (method != HttpMethod.Get && User is not null && csrf)
         {
-            _csrf ??= (await GetAsync("auth/csrf")).Json.GetProperty("token").GetString();
+            await PrepareChangesAsync();
             request.Headers.Add("X-CSRF-TOKEN", _csrf);
         }
 
@@ -308,6 +308,10 @@ public sealed class ApiClient(HttpClient http) : IDisposable
         return new ApiResponse(
             response.StatusCode, await response.Content.ReadAsStringAsync(), response.Headers.ETag?.ToString(), response);
     }
+
+    /// <summary>Gets the antiforgery token now, for tests where the next change must not wait for it.</summary>
+    public async Task PrepareChangesAsync() =>
+        _csrf ??= (await GetAsync("auth/csrf")).Json.GetProperty("token").GetString();
 
     public void Dispose() => http.Dispose();
 }

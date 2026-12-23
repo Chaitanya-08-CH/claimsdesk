@@ -22,7 +22,7 @@ public static class DatabaseSetup
         GRANT SELECT ON roles, role_claims, user_claims, user_logins, user_tokens TO {AppAccount};
         GRANT SELECT, INSERT ON claim_notes, claim_events TO {AppAccount};
         GRANT SELECT, INSERT, UPDATE ON users, claims, payments TO {AppAccount};
-        GRANT SELECT, INSERT, DELETE ON user_roles TO {AppAccount};
+        GRANT SELECT, INSERT, DELETE ON user_roles, ended_sessions TO {AppAccount};
         """;
 
     public static async Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken)
