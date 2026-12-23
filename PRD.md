@@ -67,6 +67,9 @@ ClaimsDesk gives each claim one owner, one status and one history. The system, n
 ### Users
 - FR12: An admin can create, edit and deactivate users. A deactivated user is signed out on the next request.
 - FR13: The last active admin cannot be deactivated or change role.
+- FR14: Anyone can change their own password, which signs out their other devices.
+- FR15: An admin can set a new password for someone who forgot theirs.
+- FR16: A warning appears 5 minutes before an idle session ends.
 
 ## 7. Non-functional requirements
 
@@ -78,7 +81,7 @@ ClaimsDesk gives each claim one owner, one status and one history. The system, n
 
 ## 8. Screens
 
-Sign in; Claims list; New claim; Claim detail; Approvals; Overview; Users.
+Sign in; Claims list; New claim; Claim detail; Approvals; Overview; Users; Your account.
 
 ## 9. Roles and permissions
 
@@ -132,7 +135,9 @@ Customer portal, file uploads, email, real payments, fraud scoring, reserves, se
 - A2: Claims are for a fictional insurer. The rules are simplified and are not insurance advice.
 - A3: Managers do not work claims themselves, which keeps approval separate from requesting.
 
-## 17. Decisions needing approval
+## 17. Decisions
+
+The recommended options were approved on 2026-12-23. FR14 to FR16 were added while building.
 
 | # | Decision | Recommended |
 |---|---|---|

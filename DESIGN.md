@@ -95,3 +95,4 @@ WCAG 2.2 AA. Full keyboard use, visible focus, labels on every input, errors tie
 | Approvals | Table with claim, requester, amount, limit and age |
 | Overview | Three figures, then open claims by status and the oldest ten claims |
 | Users | Table and an edit dialog |
+| Your account | Name, role and a form to change the password |
